@@ -15,3 +15,10 @@ data/
 .env
 *.log
 .DS_Store
+
+# Firma y credenciales: nunca versionar claves.
+*.jks
+*.keystore
+*.p12
+*.pfx
+application-local.yml

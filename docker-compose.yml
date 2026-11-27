@@ -13,7 +13,7 @@ services:
       MARIADB_USER: corpaliv
       MARIADB_PASSWORD: corpaliv
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - mariadb_data:/var/lib/mysql
@@ -28,7 +28,7 @@ services:
       MYSQL_USER: corpaliv
       MYSQL_PASSWORD: corpaliv
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - mysql_data:/var/lib/mysql
