@@ -1,52 +1,65 @@
-# CORPALIV – Backend (microservicios Spring Boot)
+# corpaliv-backend – Microservicios de CorpalivMobile
 
 > DSY1105 Desarrollo de Aplicaciones Móviles · Evaluación Parcial 4 · DuocUC
 
-Backend de **CorpalivApp**, la app Android (Kotlin + Jetpack Compose) para visibilizar las oportunidades de
-colaboración y recibir aportes de personas y empresas para CORPALIV, la Escuela Jean Van Dijk y Alba Lab.
+- Repositorio del backend: <https://github.com/benjamin-encina/corpaliv-backend>
+- Repositorio de la app: <https://github.com/Vania-Bustos-Fuentealba/CorpalivMobile>
 
-Repositorio de la app móvil: <https://github.com/Vania-Bustos-Fuentealba/CorpalivApp>
+**Contenido:** [1. Nombre del proyecto](#1-nombre-del-proyecto) · [2. Integrantes](#2-integrantes) · [3. Funcionalidades](#3-funcionalidades) · [4. Endpoints utilizados](#4-endpoints-utilizados) · [5. Pasos para ejecutar](#5-pasos-para-ejecutar)
+
+---
 
 ## 1. Nombre del proyecto
 
-**CorpalivApp** – Plataforma de Impacto Social y Vinculación Empresarial (backend de microservicios).
+**corpaliv-backend**: backend de **CorpalivMobile – Plataforma de Impacto Social y Vinculación Empresarial**.
+Tres microservicios **Spring Boot 3.5 (Java 21)** que dan inicio de sesión, oportunidades y aportes a la app Android
+de CORPALIV, la Escuela Especial Jean Van Dijk y Alba Lab.
+
+---
 
 ## 2. Integrantes
 
-> ✍️ **Completar a mano** (solo los integrantes del grupo pueden llenar estos datos).
+| Integrante | GitHub | Aporte principal |
+|------------|--------|------------------|
+| **Benjamín Encina** | `benjamin-encina` | Estructura de los 3 microservicios, seguridad JWT, base de datos (H2, MySQL/MariaDB, `init.sql`), pruebas y cobertura JaCoCo de `auth` y `oportunidades` |
+| **Vania Bustos Fuentealba** | `Vania-Bustos-Fuentealba` | Pruebas de `aportes-service`, documentación de variables de entorno y README verificado en su PC |
 
-| Integrante | Responsabilidad principal |
-|------------|---------------------------|
-| `<Nombre Apellido>` | `<ej: auth-service y aportes-service>` |
-| `<Nombre Apellido>` | `<ej: oportunidades-service y pruebas>` |
+Historial de `main`:
 
-Tablero de planificación (Trello, RNF-10): `<URL del tablero — completar a mano>`
+| Commit | Fecha | Autor | Aporte |
+|--------|-------|-------|--------|
+| `c1676b0` | 18-11-2026 | Benjamín | Estructura inicial de los microservicios |
+| `b8db18e` | 18-11-2026 | Benjamín | Backend con pruebas de base de datos |
+| `e887e26` | 27-11-2026 | Benjamín | Establecimiento del proyecto, pruebas y versión 1 |
+
+> ⏳ **Pendiente del equipo** (solo ustedes pueden completarlo):
+> - Agregar a la tabla los PR de Vania cuando se mergeen: pruebas de `aportes-service`, variables de entorno y README probado (revisa y mergea Benjamín).
+> - Tablero de Trello (RNF-10): `PENDIENTE: pegar aquí la URL pública del tablero`.
+
+---
 
 ## 3. Funcionalidades
 
-Tres microservicios independientes, cada uno con su propia base de datos:
-
 | Microservicio | Puerto | Qué resuelve en la app |
 |---------------|--------|------------------------|
-| `auth-service` | 8083 | Inicio de sesión del administrador (cuenta + rol "Administrador" del perfil). Emite un token JWT. |
-| `oportunidades-service` | 8081 | CRUD de las oportunidades/proyectos que muestra la pantalla Oportunidades. Lectura pública, escritura solo administrador. |
-| `aportes-service` | 8082 | Registro de aportes de personas y empresas y de postulaciones de personas a programas (formulario de la app), y su gestión en el Dashboard: listar, filtrar, resumen, marcar como contactado, editar y eliminar. |
+| `auth-service` | **8083** | Inicio de sesión del administrador. Emite un token JWT (HS256) con el rol de la cuenta |
+| `oportunidades-service` | **8081** | CRUD de las oportunidades que muestra la pantalla Oportunidades. Lectura pública, escritura solo administrador |
+| `aportes-service` | **8082** | Registro de aportes de personas y empresas y de postulaciones a programas, y su gestión en el Dashboard: listar, filtrar, resumen, marcar como contactado, editar y eliminar |
 
-**Seguridad:** `auth-service` firma un JWT (HS256) con el rol de la cuenta; los otros dos servicios lo verifican con el
-mismo secreto. Son públicos solo `GET /api/oportunidades/**` y `POST /api/aportes` (el formulario lo usa cualquier
-visitante). Todo lo demás exige un token de **ADMINISTRADOR**. Sin token responde `401` y con otro rol `403`.
+- **Seguridad:** `oportunidades` y `aportes` verifican el JWT con el mismo secreto que `auth`. Son públicos solo
+  `GET /api/oportunidades/**` y `POST /api/aportes`; todo lo demás exige rol **ADMINISTRADOR** (`401` sin token, `403` con otro rol).
+- **Validaciones** (iguales a las del formulario de la app): RUN/RUT por formato, correo, teléfono chileno, frecuencia
+  obligatoria para personas que aportan, y giro, dirección, representante y su RUT obligatorios para empresas. Los
+  errores vuelven en JSON con el detalle por campo.
+- **Base de datos:** cada servicio tiene la suya. H2 en archivo por defecto (sin instalar nada) o MySQL/MariaDB con el perfil `mysql`/`mariadb`.
+- **Datos iniciales:** al iniciar se crean las tablas, la cuenta de administrador y dos oportunidades de ejemplo.
+- **Capas:** `controller → service → repository → model`, con DTOs, manejo global de errores (`exception/`) y `security/`.
 
-**Validaciones** (equivalentes a las del formulario de la app): RUN/RUT solo por formato (`45678987-3` se acepta),
-correo, teléfono chileno (`+569 12345678` para personas, `+56 123456789` para empresas), frecuencia obligatoria para
-personas que aportan (una postulación no la necesita; las empresas solo pueden aportar) y giro, dirección, representante y su RUT obligatorios para empresas. Los errores vuelven en JSON con el
-detalle por campo.
-
-**Compatibilidad con la app:** `GET /api/oportunidades` devuelve los mismos campos que `OportunidadModel` y
-`GET /api/aportes` los mismos que `RegistroGuardado`, por lo que Retrofit/Gson los lee sin cambios en los modelos.
+---
 
 ## 4. Endpoints utilizados
 
-### Microservicios propios
+### 4.1 Microservicios
 
 **auth-service** · `http://localhost:8083`
 
@@ -69,156 +82,122 @@ detalle por campo.
 
 | Método | Ruta | Acceso | Descripción |
 |--------|------|--------|-------------|
-| POST | `/api/aportes` | Público | Registrar un aporte (persona o empresa) o una postulación a programa (persona, `"motivo": "POSTULACION"`). Sin `motivo` se asume `APORTE` (`201`) |
-| GET | `/api/aportes` | Admin | Lista (filtros opcionales y combinables `?tipo=PERSONA\|EMPRESA` y `?motivo=APORTE\|POSTULACION`) |
+| POST | `/api/aportes` | Público | Aporte (persona o empresa) o postulación (`"motivo": "POSTULACION"`; sin `motivo` se asume `APORTE`) (`201`) |
+| GET | `/api/aportes` | Admin | Lista (filtros `?tipo=PERSONA\|EMPRESA` y `?motivo=APORTE\|POSTULACION`) |
 | GET | `/api/aportes/resumen` | Admin | Totales: total, aportes, postulaciones, personas, empresas, pendientes |
 | GET | `/api/aportes/{id}` | Admin | Detalle |
 | PUT | `/api/aportes/{id}` | Admin | Actualizar |
-| PATCH | `/api/aportes/{id}/estado` | Admin | Body `{estado: "CONTACTADO" \| "PENDIENTE"}` |
+| PATCH | `/api/aportes/{id}/estado` | Admin | Body `{"estado": "CONTACTADO" \| "PENDIENTE"}` |
 | DELETE | `/api/aportes/{id}` | Admin | Eliminar (`204`) |
 
-Ejemplos listos para ejecutar: [`docs/endpoints.http`](docs/endpoints.http).
+Ejemplos listos para ejecutar en [`docs/endpoints.http`](docs/endpoints.http) y la colección Postman `docs/CorpalivApp.postman_collection.json`.
 
-### API externa (consumida por la app vía Retrofit)
+### 4.2 API externa
 
-**JSONPlaceholder** (`https://jsonplaceholder.typicode.com/`), endpoint `GET /posts`. La app lo consume con un cliente
-Retrofit propio (`ExternalApiClient`, sin el token JWT) y lo muestra en la pantalla `ExternalPostScreen` (opción
-«API externa» del menú lateral). No pasa por estos microservicios.
+**JSONPlaceholder** (`https://jsonplaceholder.typicode.com/`), endpoint **`GET /posts`**. La consume la app
+directamente con un cliente Retrofit propio (`ExternalApiClient`, sin token JWT) en la pantalla `ExternalPostScreen`;
+no pasa por estos microservicios.
+
+---
 
 ## 5. Pasos para ejecutar
 
-Requisitos: **JDK 21** y **Maven 3.9+** (o el soporte Maven de IntelliJ / VS Code). Para MariaDB/MySQL, además,
-Docker Desktop (o un MySQL instalado). Puertos usados: **8081** (oportunidades), **8082** (aportes), **8083** (auth) y **3307** en el PC para la base de datos en Docker (dentro del contenedor sigue siendo 3306).
+Probado en Windows con PowerShell. Puertos: **8083** (auth), **8081** (oportunidades), **8082** (aportes) y **3307** solo si usas MySQL en Docker.
+
+### 5.1 Instalar JDK 21 y Maven 3.9+
+
+1. **JDK 21** (no 24: el proyecto compila con `java.version` 21):
+   ```powershell
+   winget install EclipseAdoptium.Temurin.21.JDK
+   ```
+2. **Maven** (`winget install Apache.Maven` **no existe**, se instala a mano):
+   1. Descargar `apache-maven-3.9.x-bin.zip` desde <https://maven.apache.org/download.cgi>.
+   2. Descomprimir en `C:\apache-maven` (debe quedar `C:\apache-maven\bin\mvn.cmd`).
+   3. *Editar las variables de entorno del sistema* › `Path` › *Nuevo* › `C:\apache-maven\bin`.
+3. **`JAVA_HOME` en ruta corta, sin espacios.** Si `mvn` responde *«No se esperaba Files\Eclipse en este momento»*,
+   es porque `JAVA_HOME` apunta a `C:\Program Files\Eclipse Adoptium\...` y los espacios rompen `mvn.cmd`. Usa la
+   ruta corta 8.3 (ajusta la carpeta a la versión que instalaste):
+   ```powershell
+   cmd /c 'for /d %I in ("C:\Program Files\Eclipse Adoptium\jdk-21*") do @echo %~sI'
+   # Muestra algo como C:\PROGRA~1\ECLIPS~1\JDK-21~1 ; copia TU salida en la línea siguiente
+   setx JAVA_HOME "C:\PROGRA~1\ECLIPS~1\JDK-21~1"
+   ```
+   Otra opción es instalar o copiar el JDK en una carpeta sin espacios (por ejemplo `C:\Java\jdk-21`) y apuntar `JAVA_HOME` ahí.
+4. Cerrar y abrir PowerShell, y comprobar:
+   ```powershell
+   java -version   # debe decir 21
+   mvn -v          # debe decir Apache Maven 3.9.x y Java version: 21
+   ```
+
+### 5.2 Clonar
 
 ```powershell
 git clone https://github.com/benjamin-encina/corpaliv-backend.git
 cd corpaliv-backend
 ```
 
-### 5.1 Opción rápida: H2 (sin instalar nada)
+### 5.3 Levantar los 3 servicios con H2 (por defecto)
 
-Abre **tres terminales** (PowerShell) en la raíz del repositorio y ejecuta una línea en cada una:
+Abre **tres terminales** en la raíz del repositorio, una por servicio, y déjalas abiertas:
 
 ```powershell
-cd auth-service;          mvn spring-boot:run     # puerto 8083
-cd oportunidades-service; mvn spring-boot:run     # puerto 8081
-cd aportes-service;       mvn spring-boot:run     # puerto 8082
+cd auth-service;          mvn spring-boot:run   # terminal 1, puerto 8083
+cd oportunidades-service; mvn spring-boot:run   # terminal 2, puerto 8081
+cd aportes-service;       mvn spring-boot:run   # terminal 3, puerto 8082
 ```
 
-Cada servicio usa **H2 en archivo** (carpeta `data/`, persiste entre reinicios). Al iniciar se crean las tablas, la
-cuenta de administrador y las dos oportunidades iniciales.
+Cada servicio usa H2 en archivo (carpeta `data/`, persiste entre reinicios). La primera ejecución descarga
+dependencias y tarda unos minutos; está listo cuando aparece `Started ...Application`.
 
-### 5.2 Con MySQL o MariaDB (init.sql)
+### 5.4 Alternativa: MySQL en Docker
 
-1. Levantar **una** base (ambas se publican en el puerto **3307** del PC para no chocar con un MySQL local en 3306; `docker/init.sql` se ejecuta solo la primera vez y crea
-   `corpaliv_auth`, `corpaliv_oportunidades`, `corpaliv_aportes` y el usuario `corpaliv`/`corpaliv`):
+1. Levantar la base (se publica en el puerto **3307** del PC; `docker/init.sql` crea las tres bases y el usuario de desarrollo la primera vez):
    ```powershell
-   docker compose --profile mysql up -d mysql        # perfil de Spring: mysql
-   # o bien:
-   docker compose --profile mariadb up -d mariadb    # perfil de Spring: mariadb
+   docker compose --profile mysql up -d mysql      # o: --profile mariadb up -d mariadb
    ```
-   Con un MySQL ya instalado en el PC, ejecuta `docker/init.sql` como root (`mysql -u root -p < docker/init.sql`) tras crear el usuario `corpaliv` con contraseña `corpaliv`.
-2. Iniciar los 3 servicios con el perfil elegido (una terminal por servicio):
+2. En **cada** una de las tres terminales, definir el puerto antes de iniciar el servicio:
    ```powershell
-   cd auth-service;          mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
-   cd oportunidades-service; mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
-   cd aportes-service;       mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
+   $env:DB_PORT = "3307"; cd auth-service;          mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
+   $env:DB_PORT = "3307"; cd oportunidades-service; mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
+   $env:DB_PORT = "3307"; cd aportes-service;       mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
    ```
-   La conexión se puede cambiar con `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD`.
+   La conexión también se ajusta con `DB_HOST`, `DB_USER` y `DB_PASSWORD`. `docker compose down -v` borra los datos.
 
-   **Puerto de la base (`DB_PORT`).** Los servicios usan 3306 por defecto, pero `docker-compose.yml` publica la base
-   en el **3307** del PC. Con Docker, define `DB_PORT` en cada terminal **antes** de iniciar el servicio:
-   ```powershell
-   $env:DB_PORT = "3307"
-   cd auth-service; mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
-   ```
-   Repite `$env:DB_PORT = "3307"` en las terminales de `oportunidades-service` y `aportes-service`. Con un MySQL
-   instalado en el PC en el puerto 3306 no hace falta definirla. Para usar otro puerto, cambia el mapeo
-   `"3307:3306"` en `docker-compose.yml` y el valor de `DB_PORT`.
-3. Para empezar de cero: `docker compose down -v` borra los datos (y `init.sql` se vuelve a ejecutar).
-
-### 5.3 Comprobar que todo responde
+### 5.5 Comprobar
 
 ```powershell
-curl.exe http://localhost:8081/api/oportunidades          # lista pública
+curl.exe http://localhost:8081/api/oportunidades
 curl.exe -X POST http://localhost:8083/api/auth/login -H "Content-Type: application/json" -d '{\"correo\":\"admin@corpaliv.cl\",\"clave\":\"admin\"}'
 ```
 
-Más ejemplos en [`docs/endpoints.http`](docs/endpoints.http) y la colección Postman `docs/CorpalivApp.postman_collection.json`.
+**Cuenta de demostración:** `admin@corpaliv.cl` / `admin` (solo entorno académico). Se cambia con `ADMIN_CORREO`,
+`ADMIN_CLAVE` y `ADMIN_NOMBRE`; el secreto del token con `JWT_SECRET`, que debe ser el mismo en los tres servicios.
+No guardes secretos reales en el repositorio: usa variables de entorno.
 
-### 5.4 Pruebas y cobertura
+### 5.6 Conectar la app
+
+| Dónde corre la app | Host |
+|--------------------|------|
+| Emulador de Android Studio | `10.0.2.2` (valor por defecto de la app, no hay que configurar nada) |
+| Celular físico (misma Wi-Fi) | IP del PC (`ipconfig`) con `-Pcorpaliv.backendHost=<IP>`, y abrir los puertos 8081–8083 en el firewall |
+
+### 5.7 Pruebas y cobertura
 
 ```powershell
-cd auth-service;          mvn test      # o mvn verify para validar la cobertura JaCoCo (≥ 80 %)
-cd oportunidades-service; mvn test
+cd auth-service;          mvn verify   # pruebas + JaCoCo (≥ 80 %)
+cd oportunidades-service; mvn verify
 cd aportes-service;       mvn test
 ```
 
-> Si la rama `test/cobertura-backend` aún no está fusionada, el plugin JaCoCo y las pruebas de `auth` y `oportunidades`
-> no estarán presentes en tu copia. El informe HTML queda en `<servicio>/target/site/jacoco/index.html`.
+Informe HTML: `<servicio>\target\site\jacoco\index.html`.
 
-Cobertura de líneas medida con `mvn verify` (rama `test/cobertura-backend`, mínimo exigido 80 %):
+### 5.8 Problemas frecuentes
 
-| Servicio | Cobertura de líneas |
-|----------|---------------------|
-| `auth-service` | 100 % |
-| `oportunidades-service` | 99,2 % |
-| `aportes-service` | 82,7 % |
-
-La cobertura de la app Android (94 % de instrucciones sobre el código lógico) está en el README de CorpalivApp.
-
-### 5.5 Cuenta de demostración y variables de entorno
-
-**Cuenta de administrador de demostración:** `admin@corpaliv.cl` / `admin`. Es solo para el entorno académico:
-se puede cambiar con `ADMIN_CORREO`, `ADMIN_CLAVE` y `ADMIN_NOMBRE`, y el secreto del token con `JWT_SECRET`
-(debe ser el mismo en los tres servicios; hay un valor de desarrollo por defecto). No guardes secretos reales en el
-repositorio: usa variables de entorno (`$env:JWT_SECRET = "..."` en PowerShell) o un archivo `.env`/`application-local.yml`, ambos ignorados por Git.
-
-### Conexión desde la app Android
-
-La app lee el host de `BuildConfig.BACKEND_HOST` (RB-08); ver el README de CorpalivApp.
-
-| Dónde corre la app | Host a usar |
-|--------------------|-------------|
-| Emulador de Android Studio | `10.0.2.2` (valor por defecto, no requiere configurar) |
-| Celular físico (misma red Wi-Fi) | IP del PC (`ipconfig`), con `-Pcorpaliv.backendHost=<IP>` o en `local.properties` de la app; abrir los puertos 8081–8083 en el firewall |
-
-Como las URLs son `http` (sin TLS) la app permite tráfico en claro mientras se desarrolla
-(`android:usesCleartextTraffic="true"` en el `AndroidManifest.xml`).
-
-## 6. Captura del APK firmado y .jks
-
-El APK *release* se generó el 27-11-2026 en Android Studio (*Build › Generate Signed App Bundle or APK › APK*) con un
-`.jks` propio guardado fuera del repositorio, y se instaló y probó en el emulador con estos 3 servicios arriba.
-Procedimiento completo: sección 6 del README de CorpalivApp (alternativa por consola: `scripts/generar-apk-firmado.ps1`).
-
-> ✍️ **Completar a mano.** Guarda las imágenes en `docs/capturas/` con estos nombres y borra los `<!--` y `-->` de
-> cada línea para que se muestren. Pueden ser las mismas del README de la app.
-
-| # | Captura | Archivo |
-|---|---------|---------|
-| 1 | Aviso *APK(s) generated successfully* de Android Studio | `docs/capturas/01-apk-generado.png` |
-| 2 | Archivo `.jks` en su carpeta (solo nombre y ubicación, nunca contraseñas) | `docs/capturas/02-archivo-jks.png` |
-| 3 | App firmada en el emulador consumiendo estos servicios (por ejemplo, el Dashboard) | `docs/capturas/03-app-emulador.png` |
-
-<!-- ![APK generado](docs/capturas/01-apk-generado.png) -->
-<!-- ![Archivo .jks](docs/capturas/02-archivo-jks.png) -->
-<!-- ![App en el emulador](docs/capturas/03-app-emulador.png) -->
-
-El `.jks` no se sube a este repositorio: la firma pertenece a la app. Cómo se decidió entregarlo (aparte o como llave
-solo de entrega): ver sección 6.3 del README de CorpalivApp.
-
-## Estructura
-
-```text
-corpaliv-backend/
-├── auth-service/            # JWT + cuenta de administrador
-├── oportunidades-service/   # CRUD de oportunidades
-├── aportes-service/         # Aportes de personas y empresas + Dashboard
-├── docker/init.sql          # Crea las bases de datos en MariaDB / MySQL
-├── docker-compose.yml
-└── docs/endpoints.http      # Pruebas de todos los endpoints
-```
-
-Cada servicio sigue las capas `controller → service → repository → model` con DTOs, manejo global de errores
-(`exception/`) y seguridad (`security/`).
+| Síntoma | Solución |
+|---------|----------|
+| `No se esperaba Files\Eclipse en este momento` | `JAVA_HOME` con espacios: usar la ruta corta (paso 5.1.3) |
+| `mvn` no se reconoce | Falta `C:\apache-maven\bin` en `Path`, o no se reabrió la terminal |
+| Error de compilación con `release 21` o versión de clase | Se está usando otro JDK (por ejemplo 24): `java -version` y `mvn -v` deben decir 21 |
+| `Port 808x was already in use` | Ya hay una instancia corriendo: cerrar esa terminal o `Get-NetTCPConnection -LocalPort 8081` para ver el proceso |
+| `Communications link failure` con MySQL | Falta `$env:DB_PORT = "3307"` en esa terminal o el contenedor no está arriba (`docker ps`) |
+| La app en el emulador no conecta | Usar `10.0.2.2`, no `localhost`, y tener los 3 servicios encendidos |
